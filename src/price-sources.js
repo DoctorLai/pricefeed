@@ -48,7 +48,7 @@ async function fetchCryptocompare(options = {}) {
   const { apiKey = process.env.CRYPTOCOMPARE_API_KEY, ...fetchOptions } =
     options;
 
-  // Cryptocompare works without a key but is rate-limited. When a key is
+  // Cryptocompare rejects requests without a key (HTTP 401). When a key is
   // configured (via the CRYPTOCOMPARE_API_KEY env var or an explicit option),
   // send it using the documented `Authorization: Apikey <key>` header.
   const requestOptions = apiKey
@@ -84,19 +84,14 @@ async function fetchCoingecko(options) {
 }
 
 async function fetchBinance(options) {
-  const btcData = await fetchJson(
-    "https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT",
-    options,
-  );
-  const steemData = await fetchJson(
-    "https://api.binance.com/api/v3/ticker/price?symbol=STEEMBTC",
+  // Binance halted STEEMBTC in May 2026, but its ticker still returns the last
+  // price, so read STEEMUSDT directly.
+  const data = await fetchJson(
+    "https://api.binance.com/api/v3/ticker/price?symbol=STEEMUSDT",
     options,
   );
 
-  const btcUsd = toPrice(btcData && btcData.price, "Binance (BTCUSDT)");
-  const steemBtc = toPrice(steemData && steemData.price, "Binance (STEEMBTC)");
-
-  return toPrice(btcUsd * steemBtc, "Binance");
+  return toPrice(data && data.price, "Binance");
 }
 
 async function fetchPoloniex(options) {
