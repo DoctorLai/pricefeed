@@ -113,20 +113,13 @@ test("fetchCryptocompare omits the Authorization header without a key", async ()
   }
 });
 
-test("fetchBinance multiplies BTC and STEEM/BTC prices", async () => {
-  const fetchImpl = routedFetch([
-    ["BTCUSDT", { price: "60000" }],
-    ["STEEMBTC", { price: "0.000005" }],
-  ]);
-  const price = await fetchBinance({ fetchImpl });
-  assert.ok(Math.abs(price - 0.3) < 1e-9);
+test("fetchBinance reads only the STEEMUSDT market", async () => {
+  const fetchImpl = routedFetch([["symbol=STEEMUSDT", { price: "0.3" }]]);
+  assert.equal(await fetchBinance({ fetchImpl }), 0.3);
 });
 
-test("fetchBinance rejects when a leg is missing a price", async () => {
-  const fetchImpl = routedFetch([
-    ["BTCUSDT", { price: "60000" }],
-    ["STEEMBTC", {}],
-  ]);
+test("fetchBinance rejects when the price is missing", async () => {
+  const fetchImpl = constantFetch({});
   await assert.rejects(() => fetchBinance({ fetchImpl }), /Invalid price/);
 });
 
