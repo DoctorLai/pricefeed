@@ -9,6 +9,9 @@ npm-debug.log*
 
 test
 coverage
+docs
+scripts
+dist
 
 # Never bake local secrets into the image
 config.yaml

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Steem witness price feed tutorial: set up pricefeed</title>
+    <meta
+      name="description"
+      content="Publish a STEEM price feed from your witness account. Set up pricefeed with Docker Compose or Node.js, pick exchanges, and check your price on the blockchain."
+    />
+    <meta
+      name="keywords"
+      content="Steem witness, STEEM price feed, feed_publish, Steem blockchain, SBD exchange rate, witness tutorial, Docker Compose, Node.js"
+    />
+    <link rel="canonical" href="https://doctorlai.github.io/pricefeed/" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Steem witness price feed tutorial: set up pricefeed"
+    />
+    <meta
+      property="og:description"
+      content="Publish a STEEM price feed from your witness account. Set up pricefeed with Docker Compose or Node.js, pick exchanges, and check your price on the blockchain."
+    />
+    <meta property="og:url" content="https://doctorlai.github.io/pricefeed/" />
+    <meta name="twitter:card" content="summary" />
+    <script async src="https://doctorlai.github.io/ga.js"></script>
+    <!-- ADSENSE -->
+    <style>
+      :root {
+        color-scheme: light dark;
+        --surface: #f6f8fa;
+        --link: #0645ad;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --surface: #252932;
+          --link: #ffde59;
+        }
+      }
+
+      body {
+        font:
+          1rem / 1.65 system-ui,
+          sans-serif;
+        margin: 2rem auto;
+        max-width: 48rem;
+        padding: 0 1rem;
+      }
+
+      h1,
+      h2 {
+        line-height: 1.2;
+      }
+
+      h2 {
+        margin-top: 2.5rem;
+      }
+
+      a,
+      a:visited {
+        color: var(--link);
+      }
+
+      pre {
+        background: var(--surface);
+        border-radius: 0.35rem;
+        font-size: 0.875rem;
+        overflow-x: auto;
+        padding: 0.75rem 1rem;
+      }
+
+      dt {
+        margin-top: 1rem;
+      }
+
+      footer {
+        border-top: 1px solid;
+        margin-top: 2.5rem;
+        padding-top: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Steem witness price feed tutorial</h1>
+      <p>
+        The Steem blockchain converts SBD to STEEM at the median price that its
+        witnesses publish. pricefeed publishes your price for you: every 15
+        minutes it reads the STEEM price from several exchanges, averages it,
+        and broadcasts the result from your witness account. In this tutorial
+        you run it with Docker Compose, read its log, and look up your price on
+        the blockchain.
+      </p>
+      <p>
+        <a href="https://github.com/DoctorLai/pricefeed">Source code</a>
+        ·
+        <a href="https://github.com/DoctorLai/pricefeed#options">Options</a>
+        ·
+        <a href="https://hub.docker.com/r/justyy/pricefeed">Docker image</a>
+      </p>
+    </header>
+    <main>
+      <h2>What you need</h2>
+      <ul>
+        <li>A Steem witness account and its private active key.</li>
+        <li>
+          A Linux server with Git and Docker Compose. You can also
+          <a href="#nodejs">run pricefeed with Node.js</a>.
+        </li>
+      </ul>
+
+      <h2>1. Download pricefeed</h2>
+      <pre><code>git clone https://github.com/DoctorLai/pricefeed.git
+cd pricefeed
+cp config.sample.yaml config.yaml
+cp .env.example .env
+chmod 600 .env</code></pre>
+      <p>
+        <code>config.yaml</code> holds the settings. <code>.env</code> holds
+        your account name and key, so <code>chmod 600</code> stops other users
+        on the server from reading it.
+      </p>
+
+      <h2>2. Add your witness account</h2>
+      <p>Open <code>.env</code> and fill in the first two values:</p>
+      <pre><code>FEED_STEEM_ACCOUNT=yourwitness
+FEED_STEEM_ACTIVE_KEY=your-private-active-key</code></pre>
+      <p>
+        An active key can also transfer the account's funds, so never share or
+        commit this file. Git and the Docker build both ignore it. pricefeed
+        signs transactions on your server and does not send the key anywhere.
+      </p>
+
+      <h2>3. Start the feed</h2>
+      <pre><code>docker compose up -d
+docker compose logs -f</code></pre>
+      <p>
+        The first start also builds the image. When the log shows
+        <code>Broadcast successful!</code>, your price is on the blockchain.
+        Without the timestamps, the log looks like this:
+      </p>
+      <pre><code>Loaded STEEM price from binance: 0.03934
+Loaded STEEM price from poloniex: 0.0393
+Loaded STEEM price from slowapi: 0.039282969
+Price candidates: [0.0393,0.03934,0.039282969]
+Price = 0.039307656333333336
+Broadcasting feed_publish transaction: {"base":"0.039 SBD","quote":"1.000 STEEM"}
+Broadcast successful!</code></pre>
+      <p>
+        The published price is the average of the three, rounded to three
+        decimal places. If an exchange fails, pricefeed logs the error and
+        averages the others.
+      </p>
+      <p>
+        Press Ctrl+C to stop reading the log. The feed keeps running, and Docker
+        restarts it after a crash or a reboot.
+      </p>
+
+      <h2>4. Look up your price</h2>
+      <p>
+        Ask a Steem node for your witness record. Replace
+        <code>yourwitness</code> with your account name:
+      </p>
+      <pre><code>curl -s https://api.steemit.com -d '{
+  "jsonrpc": "2.0", "id": 1,
+  "method": "condenser_api.get_witness_by_account",
+  "params": ["yourwitness"]
+}'</code></pre>
+      <p>
+        In the response, <code>sbd_exchange_rate</code> is the price you
+        published, and <code>last_sbd_exchange_update</code> is when you
+        published it, in UTC.
+      </p>
+
+      <h2>5. Choose exchanges and timing</h2>
+      <p>
+        Edit <code>config.yaml</code>. This example adds CoinGecko and publishes
+        once an hour:
+      </p>
+      <pre><code>exchanges:
+  - poloniex
+  - binance
+  - slowapi
+  - coingecko
+interval: 60</code></pre>
+      <p>Then restart the feed:</p>
+      <pre><code>docker compose restart</code></pre>
+      <p>
+        You can also add <code>cloudflare</code>, or
+        <code>cryptocompare</code> if you set
+        <code>CRYPTOCOMPARE_API_KEY</code> in <code>.env</code>. A restart does
+        not reload <code>.env</code>, so run
+        <code>docker compose up -d</code> after you change that file. The README
+        describes
+        <a href="https://github.com/DoctorLai/pricefeed#options">every option</a
+        >.
+      </p>
+
+      <h2 id="nodejs">Run it without Docker</h2>
+      <p>
+        With Node.js 20.6 or newer, complete steps 1 and 2. Then install the
+        dependencies and start the feed:
+      </p>
+      <pre><code>npm install
+node --env-file=.env feed.js</code></pre>
+      <p>
+        The feed stops when you close the terminal. To keep it running, start it
+        with <a href="https://pm2.keymetrics.io/">PM2</a>:
+      </p>
+      <pre><code>pm2 start feed.js --name feed --node-args="--env-file=.env"</code></pre>
+
+      <h2>Troubleshooting</h2>
+      <dl>
+        <dt><code>feed_steem_active_key not set</code></dt>
+        <dd>
+          Fill in <code>.env</code>, then run <code>docker compose up -d</code>.
+        </dd>
+        <dt><code>Error loading STEEM price from ...</code></dt>
+        <dd>
+          That exchange still failed after five retries, so the feed used the
+          others. If this keeps happening, remove the exchange from
+          <code>config.yaml</code>.
+        </dd>
+        <dt><code>Error broadcasting feed_publish transaction</code></dt>
+        <dd>
+          pricefeed tries again every 10 seconds, and switches to the next node
+          in <code>rpc_nodes</code> after five retries. If every node returns an
+          error, check that the key in <code>.env</code> is the active key of
+          that account.
+        </dd>
+      </dl>
+
+      <h2>Update pricefeed</h2>
+      <pre><code>git pull
+docker compose up -d --build</code></pre>
+    </main>
+    <footer>
+      <p>
+        This page uses Google Analytics and may show Google AdSense ads. Both
+        use cookies. pricefeed itself has neither.
+        <a
+          href="https://github.com/DoctorLai/pricefeed/blob/main/PRIVACY.md#tutorial-site"
+          >Privacy policy</a
+        >
+        ·
+        <a href="https://adssettings.google.com/"
+          >Opt out of personalized ads</a
+        >
+      </p>
+      <p>
+        <a href="https://github.com/DoctorLai/pricefeed/issues">Get help</a>
+        ·
+        <a href="https://doctorlai.github.io/awesome-steem/"
+          >More Steem tools</a
+        >
+      </p>
+    </footer>
+  </body>
+</html>

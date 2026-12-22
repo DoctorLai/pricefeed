@@ -7,8 +7,23 @@
 [![Docker Image Size](https://img.shields.io/docker/image-size/justyy/pricefeed/latest?logo=docker&logoColor=white)](https://hub.docker.com/r/justyy/pricefeed/tags)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+<details>
+<summary>Repository activity and languages</summary>
+
+[![Top language](https://img.shields.io/github/languages/top/DoctorLai/pricefeed)](https://github.com/DoctorLai/pricefeed)
+[![Repository size](https://img.shields.io/github/repo-size/DoctorLai/pricefeed)](https://github.com/DoctorLai/pricefeed)
+[![Last commit](https://img.shields.io/github/last-commit/DoctorLai/pricefeed)](https://github.com/DoctorLai/pricefeed/commits/main)
+[![Commit activity](https://img.shields.io/github/commit-activity/m/DoctorLai/pricefeed)](https://github.com/DoctorLai/pricefeed/graphs/commit-activity)
+[![Open issues](https://img.shields.io/github/issues/DoctorLai/pricefeed)](https://github.com/DoctorLai/pricefeed/issues)
+[![Open pull requests](https://img.shields.io/github/issues-pr/DoctorLai/pricefeed)](https://github.com/DoctorLai/pricefeed/pulls)
+[![Stars](https://img.shields.io/github/stars/DoctorLai/pricefeed)](https://github.com/DoctorLai/pricefeed)
+[![Forks](https://img.shields.io/github/forks/DoctorLai/pricefeed)](https://github.com/DoctorLai/pricefeed/forks)
+
+</details>
+
 ![image](https://user-images.githubusercontent.com/1764434/173547905-6366f5eb-22dc-4327-bbda-6a4cc4cd3b96.png)
 
+Follow the [tutorial](https://doctorlai.github.io/pricefeed/) to set it up step by step.
 Here is the AI-generated [Wiki](https://deepwiki.com/DoctorLai/pricefeed) for this project.
 
 Publishes a STEEM price feed for your witness account. Prices are pulled from
@@ -26,7 +41,7 @@ Otherwise, install a current LTS release:
 
 ```
 $ sudo apt-get update
-$ curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+$ curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
 $ sudo apt-get install -y nodejs
 ```
 
@@ -64,6 +79,8 @@ src/
   price-sources.js      One validated price fetcher per exchange
   price-feed.js         Concurrent collection, retries, averaging, exchange rate
 test/                   node:test unit tests and fixtures
+docs/                   Tutorial site and its AdSense settings (site.json)
+scripts/build-site.js   Builds the tutorial site in dist/site/
 ```
 
 ## Available scripts
@@ -76,6 +93,7 @@ test/                   node:test unit tests and fixtures
 | `npm run lint`       | Syntax-check every source and test file.        |
 | `npm run format`     | Check formatting with Prettier.                 |
 | `npm run format:fix` | Apply Prettier formatting.                      |
+| `npm run build:site` | Build the tutorial site in `dist/site/`.        |
 | `npm run ci`         | Run lint, coverage, and the format check.       |
 
 ## Running in production
@@ -139,7 +157,7 @@ $ docker run -itd \
 ```
 
 The `latest` tag is rebuilt and pushed automatically by CI on every push to the
-`master` branch (see the `docker_push` job in
+`main` branch (see the `docker_push` job in
 [.github/workflows/ci.yml](.github/workflows/ci.yml)).
 
 ### Run with Docker Compose
@@ -207,12 +225,24 @@ Each source is fetched concurrently with a timeout. Invalid or non-numeric
 responses are rejected and logged, and unknown exchange names are skipped with a
 warning, so a single failing source never blocks publishing.
 
-#### CryptoCompare API key (optional)
+#### CryptoCompare API key
 
-The `cryptocompare` source works without a key but is rate-limited. To use your
-own key, set the `CRYPTOCOMPARE_API_KEY` environment variable — it is sent as an
-`Authorization: Apikey <key>` header. With Docker Compose, add it to your `.env`
-file and it is passed through to the container automatically.
+The `cryptocompare` source needs an API key; without one, every request fails
+with HTTP 401. To use it, set the `CRYPTOCOMPARE_API_KEY` environment variable —
+it is sent as an `Authorization: Apikey <key>` header. With Docker Compose, add
+it to your `.env` file and it is passed through to the container automatically.
+
+## Tutorial site
+
+CI deploys [docs/](docs/index.html) to
+[GitHub Pages](https://doctorlai.github.io/pricefeed/) on every push to `main`.
+To turn Google AdSense on or off, or to change its client ID, edit
+[docs/site.json](docs/site.json).
+
+## Privacy
+
+See [PRIVACY.md](PRIVACY.md) for the data that the tool sends and the cookies
+that the tutorial site uses.
 
 ## License
 

@@ -8,21 +8,22 @@
     "coverage": "c8 --all --include=feed.js --include=src/**/*.js --reporter=text --reporter=lcov --reporter=json-summary --check-coverage --lines=72 --statements=72 --functions=89 --branches=90 node --test",
     "start": "node feed.js",
     "check": "node --check feed.js",
-    "lint": "for f in feed.js src/*.js test/*.js; do node --check \"$f\" || exit 1; done",
+    "lint": "for f in feed.js src/*.js scripts/*.js test/*.js; do node --check \"$f\" || exit 1; done",
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
+    "build:site": "node scripts/build-site.js",
     "ci": "npm run lint && npm run coverage && npm run format"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/MattyIce/pricefeed.git"
+    "url": "git+https://github.com/DoctorLai/pricefeed.git"
   },
   "author": "yabapmatt",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/MattyIce/pricefeed/issues"
+    "url": "https://github.com/DoctorLai/pricefeed/issues"
   },
-  "homepage": "https://github.com/MattyIce/pricefeed#readme",
+  "homepage": "https://doctorlai.github.io/pricefeed/",
   "dependencies": {
     "punycode": "^2.3.1",
     "steem": "^0.7.11",
