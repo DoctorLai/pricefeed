@@ -39,9 +39,9 @@ jobs:
   docker_push:
     name: Build and push image to Docker Hub
     needs: [test, docker]
-    # Publish :latest only from master (or a manual run). Pull requests are
+    # Publish :latest only from main (or a manual run). Pull requests are
     # skipped because they cannot access the environment secrets.
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     environment: dockerhub
     steps:

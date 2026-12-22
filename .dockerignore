@@ -13,4 +13,5 @@ coverage
 # Never bake local secrets into the image
 config.yaml
 config.yml
+config.json
 .env
