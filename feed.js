@@ -30,11 +30,8 @@ function getSetting(name, fallback) {
     return config[name];
   }
 
-  if (typeof process.env[name] !== "undefined" && process.env[name] !== "") {
-    return process.env[name];
-  }
-
-  return fallback;
+  // FEED_STEEM_ACCOUNT is the documented form; feed_steem_account also works.
+  return process.env[name.toUpperCase()] || process.env[name] || fallback;
 }
 
 /**
